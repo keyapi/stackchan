@@ -1,0 +1,994 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:stackchan:family-assistant:p0:v1",
+  "title": "P0 contract definitions and synthetic acceptance bundle",
+  "description": "Internal design contracts only; no service or authorization implementation.",
+  "$ref": "#/$defs/FixtureBundle",
+  "$defs": {
+    "TurnInput": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "utterance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "input_kind": {
+          "enum": [
+            "text",
+            "asr"
+          ]
+        },
+        "channel": {
+          "enum": [
+            "public_voice",
+            "private_ui"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "device_id",
+        "session_id",
+        "utterance",
+        "input_kind",
+        "channel"
+      ],
+      "additionalProperties": false
+    },
+    "TrustedContext": {
+      "type": "object",
+      "properties": {
+        "issuer": {
+          "const": "family-gateway"
+        },
+        "principal_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity": {
+          "enum": [
+            "guest",
+            "verified"
+          ]
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "session_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "public.ask",
+              "memory.read",
+              "memory.write",
+              "memory.correct",
+              "memory.delete",
+              "job.submit",
+              "job.read",
+              "job.cancel",
+              "action.approve"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "issuer",
+        "principal_id",
+        "identity",
+        "session_id",
+        "device_id",
+        "session_epoch",
+        "policy_version",
+        "capabilities"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identity": {
+                "const": "guest"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "principal_id": {
+                "type": "null"
+              },
+              "capabilities": {
+                "maxItems": 1,
+                "items": {
+                  "const": "public.ask"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "principal_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ApprovalBinding": {
+      "type": "object",
+      "properties": {
+        "approval_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "principal_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "session_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation": {
+          "enum": [
+            "memory.read",
+            "memory.write",
+            "memory.correct",
+            "memory.delete",
+            "job.submit",
+            "job.read",
+            "job.cancel",
+            "action.approve"
+          ]
+        },
+        "resource_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        }
+      },
+      "required": [
+        "approval_id",
+        "principal_id",
+        "request_id",
+        "device_id",
+        "session_id",
+        "session_epoch",
+        "operation",
+        "resource_id",
+        "content_sha256",
+        "policy_version",
+        "expires_at",
+        "nonce"
+      ],
+      "additionalProperties": false
+    },
+    "ApprovalDecision": {
+      "type": "object",
+      "properties": {
+        "approval_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "deny"
+          ]
+        }
+      },
+      "required": [
+        "approval_id",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "TurnOutput": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "kind": {
+          "enum": [
+            "answer",
+            "clarify",
+            "denied",
+            "unavailable",
+            "memory_saved",
+            "memory_pending_review",
+            "job_accepted"
+          ]
+        },
+        "channel": {
+          "enum": [
+            "public_voice",
+            "private_ui"
+          ]
+        },
+        "classification": {
+          "enum": [
+            "public",
+            "neutral",
+            "private"
+          ]
+        },
+        "utterance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "resource_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "kind",
+        "channel",
+        "classification",
+        "utterance",
+        "resource_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "channel": {
+                "const": "public_voice"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "classification": {
+                "enum": [
+                  "public",
+                  "neutral"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "memory_saved",
+                  "memory_pending_review",
+                  "job_accepted"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "resource_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "MemoryWrite": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "approval_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "scope": {
+          "enum": [
+            "family_shared",
+            "child_growth",
+            "member_private"
+          ]
+        },
+        "input_kind": {
+          "enum": [
+            "text",
+            "asr"
+          ]
+        },
+        "raw_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "occurred_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reported_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "transcript_status": {
+          "enum": [
+            "pending_review",
+            "confirmed"
+          ]
+        },
+        "corrects_event_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "approval_id",
+        "subject_id",
+        "scope",
+        "input_kind",
+        "raw_text",
+        "occurred_at",
+        "reported_at",
+        "transcript_status",
+        "corrects_event_id"
+      ],
+      "additionalProperties": false
+    },
+    "JobSubmit": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "approval_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "kind": {
+          "enum": [
+            "travel_plan",
+            "xiaohongshu_draft",
+            "german_teaching"
+          ]
+        },
+        "input_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "minItems": 0,
+          "maxItems": 10,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "request_id",
+        "approval_id",
+        "idempotency_key",
+        "kind",
+        "input_text",
+        "input_refs"
+      ],
+      "additionalProperties": false
+    },
+    "JobReceipt": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "state": {
+          "const": "accepted"
+        },
+        "persisted": {
+          "const": true
+        },
+        "replayed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "job_id",
+        "state",
+        "persisted",
+        "replayed"
+      ],
+      "additionalProperties": false
+    },
+    "JobView": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "state": {
+          "enum": [
+            "accepted",
+            "running",
+            "needs_input",
+            "recovery_required",
+            "cancelling",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "artifact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "minItems": 0
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "upstream_unavailable",
+                "interrupted",
+                "unknown_execution",
+                "cancelled",
+                "invalid_artifact",
+                "deadline_exceeded"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "job_id",
+        "state",
+        "artifact_ids",
+        "error_code",
+        "updated_at"
+      ],
+      "additionalProperties": false
+    },
+    "WorkerEvent": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "lease_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "state": {
+          "enum": [
+            "running",
+            "needs_input",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "interrupted",
+            "unknown"
+          ]
+        },
+        "artifact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "minItems": 0
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "event_id",
+        "job_id",
+        "lease_generation",
+        "run_id",
+        "state",
+        "artifact_ids",
+        "received_at"
+      ],
+      "additionalProperties": false
+    },
+    "Artifact": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "owner_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "scope": {
+          "enum": [
+            "family_shared",
+            "child_growth",
+            "member_private"
+          ]
+        },
+        "content_type": {
+          "enum": [
+            "text/markdown",
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "image/png",
+            "image/jpeg"
+          ]
+        },
+        "storage_ref": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "artifact_id",
+        "job_id",
+        "owner_id",
+        "scope",
+        "content_type",
+        "storage_ref",
+        "sha256",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "Notification": {
+      "type": "object",
+      "properties": {
+        "notification_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "owner_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "classification": {
+          "enum": [
+            "neutral",
+            "private"
+          ]
+        },
+        "delivery": {
+          "enum": [
+            "public_voice",
+            "private_ui"
+          ]
+        },
+        "utterance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "notification_id",
+        "job_id",
+        "owner_id",
+        "classification",
+        "delivery",
+        "utterance",
+        "expires_at"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "public_voice"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "classification": {
+                "const": "neutral"
+              },
+              "utterance": {
+                "enum": [
+                  "有一项任务已完成，可以查看。",
+                  "有一项任务未完成，可以查看详情。"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "code": {
+          "enum": [
+            "invalid_request",
+            "confirmation_required",
+            "approval_expired",
+            "approval_replayed",
+            "approval_mismatch",
+            "forbidden",
+            "not_found",
+            "idempotency_conflict",
+            "storage_unavailable",
+            "deadline_exceeded",
+            "stale_lease",
+            "upstream_unavailable",
+            "recovery_required",
+            "cancel_in_progress"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "code",
+        "retryable"
+      ],
+      "additionalProperties": false
+    },
+    "Requirement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^R[0-9]{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "SchemaExample": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "definition": {
+          "enum": [
+            "TurnInput",
+            "TrustedContext",
+            "ApprovalBinding",
+            "ApprovalDecision",
+            "TurnOutput",
+            "MemoryWrite",
+            "JobSubmit",
+            "JobReceipt",
+            "JobView",
+            "WorkerEvent",
+            "Artifact",
+            "Notification",
+            "Error"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "value": {},
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      },
+      "required": [
+        "id",
+        "definition",
+        "valid",
+        "value",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "Scenario": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^P0-[0-9]{3}$"
+        },
+        "phase": {
+          "enum": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7"
+          ]
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^R[0-9]{2}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "given": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "minItems": 1
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "minItems": 1
+        },
+        "evidence_kind": {
+          "enum": [
+            "runtime_test",
+            "manual_audio",
+            "fault_injection",
+            "artifact_review"
+          ]
+        },
+        "fault": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "phase",
+        "requirements",
+        "title",
+        "given",
+        "when",
+        "expected",
+        "evidence_kind",
+        "fault"
+      ],
+      "additionalProperties": false
+    },
+    "FixtureBundle": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "p0-fixtures/v1"
+        },
+        "synthetic_only": {
+          "const": true
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "minItems": 1
+        },
+        "schema_examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SchemaExample"
+          },
+          "minItems": 1
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scenario"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "synthetic_only",
+        "requirements",
+        "schema_examples",
+        "scenarios"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

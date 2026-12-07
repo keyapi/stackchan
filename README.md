@@ -12,4 +12,6 @@ timestamp: 2026-12-07
 
 先读 [接手说明](AGENT_HANDOFF.md)。产品需求在 [家庭助理](docs/research/2026-12-07-family-assistant.md)，固件路线在 [路线评估](docs/research/2026-12-07-route-evaluation.md)。
 
+整体推荐见[架构与框架对比](docs/research/2026-12-07-family-assistant-architecture.md)，实施顺序见[分阶段计划](docs/plans/2026-12-07-family-assistant-rollout.md)。P0 已提供[公开版本基线](docs/reference/implementation-baseline.md)、[接口契约](docs/reference/interface-contracts.md)和[合成验收集](docs/reference/acceptance-scenarios.md)；回家后从[操作交接](docs/reference/home-handoff.md)继续。P0 的离线校验不代表设备、家庭服务或 Hermes 已接通。
+
 当前结论：这是客厅里给家里人和客人用的助理，不是单人的 Hermes 音箱。先不要再刷机。用现有 1.5.1 的配网热点，把 OTA 指到家里电脑上的 `xiaozhi-esp32-server`。快问不挂浏览器。生活记忆和孩子成长单独存放。旅行、发帖、教研这类长任务先口头答应，交给 Hermes，完成后再播报。客人不能碰到这些记录和动作。

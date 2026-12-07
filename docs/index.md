@@ -12,3 +12,4 @@ timestamp: 2026-12-07
 - [调研](research/index.md)
 - [计划](plans/index.md)
 - [参考](reference/index.md)
+- [P0 本地准备验证记录](validation/2026-12-07-p0-local.md)

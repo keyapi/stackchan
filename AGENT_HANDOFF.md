@@ -8,6 +8,12 @@ timestamp: 2026-12-07
 
 # 接手说明
 
+## 最新接续：P0 本地准备
+
+整体调研和分阶段计划已保存。本地 P0 的入口是[公开版本基线](docs/reference/implementation-baseline.md)、[接口契约](docs/reference/interface-contracts.md)、[合成验收场景与离线校验](docs/reference/acceptance-scenarios.md)和[回家操作交接](docs/reference/home-handoff.md)。它们只固定公开来源和设计契约，没有部署家庭服务。旧文中“回家后的第一段任务”是以后获准操作时的方向，不是现在执行设备或服务器操作的授权。
+
+下一步先核对电脑平台、模型／provider 与无升级 OTA 响应，再讨论 P1；不要直接拿浮动镜像或默认工具表连接机器人。Hermes 官方 Runs API 已找到公开候选，但 babu 版本、是否启用API和隔离方式未知，当前没有SSH，也不要求 P1 先接 Hermes。
+
 ## 现在停在哪
 
 - 设备是 M5Stack 官方 StackChan，主控 ESP32-S3，16MB 闪存。当时那台 Windows 电脑上的串口是 `COM4`，MAC `dc:b4:d9:77:0c:cc`。

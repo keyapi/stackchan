@@ -1,0 +1,141 @@
+{
+  "schema_version": "p0-baseline/v1",
+  "checked_at": "2026-12-07",
+  "components": [
+    {
+      "id": "xiaozhi-esp32-server",
+      "repository": "https://github.com/xinnan-tech/xiaozhi-esp32-server",
+      "commit": "40959930187bc8de738ce240eda635981332f70e",
+      "role": "语音设备后端候选",
+      "deployment_verified": false,
+      "evidence_files": [
+        {
+          "path": "Dockerfile-server-base",
+          "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/Dockerfile-server-base",
+          "sha256": "b213a7f17436bc1e11978aa4b380a90776f87cc83ceb145e6c86f63b7ab9f211"
+        },
+        {
+          "path": "Dockerfile-server",
+          "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/Dockerfile-server",
+          "sha256": "968b87d2c9c30815081c058b9f94afa9d57810c9ebc20bd4653debc0fabdde3d"
+        },
+        {
+          "path": "main/xiaozhi-server/requirements.txt",
+          "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/requirements.txt",
+          "sha256": "892a01521f85ff7810d92f258e16e85576bd69e67f36e1c17fc8b877b5d5d9ec"
+        },
+        {
+          "path": "main/xiaozhi-server/config.yaml",
+          "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/config.yaml",
+          "sha256": "8f4ef55d16085e86a99088c6d7868c27535d4c86de334077fcc1e4adb2b2ace2"
+        },
+        {
+          "path": "main/xiaozhi-server/core/api/ota_handler.py",
+          "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/api/ota_handler.py",
+          "sha256": "5889d9dd6e65a089d7c36e642575b6fa87f2f7391b3ad4977d495bb1024c6c48"
+        }
+      ],
+      "runtime": {
+        "python": "3.10",
+        "isolation": "独立环境；不与 Hermes 共用 venv"
+      },
+      "image_candidate": {
+        "reference": "ghcr.io/xinnan-tech/xiaozhi-esp32-server:server-base",
+        "tag_is_mutable": true,
+        "index_digest": "sha256:c94ab84085f843a2c329019ff77cffca7bc3832e4cf55878ef8cb613985d4f37",
+        "platform_digests": {
+          "linux/amd64": "sha256:ef942075b16486a88ce4d61a066ca8ab964792da4617a58ad03bba18945db5e3",
+          "linux/arm64": "sha256:7518ddc2eadd141e07928d98eef677e1a042e1f11647ad083d07292e13f2b947"
+        },
+        "source_commit_match_verified": false,
+        "deployment_verified": false,
+        "note": "只作公开镜像候选记录；未证明该镜像对应上述源码提交，也未验证实际部署。"
+      },
+      "ota_behavior": {
+        "normal_post": "按设备上报的当前固件版本返回 firmware.version 为该版本且 firmware.url 为空；响应仍包含 websocket 地址。",
+        "upgrade_condition": "若 data/bin 中存在该设备型号的更高版本 bin，POST 会返回升级版本及固件下载 URL。GET 正常只表明接口响应正常，不证明 POST 不会触发升级。",
+        "p1_gate": "保持 data/bin 无任何固件；连接设备前，以合成请求完成 POST 核查：firmware.version=1.5.1、firmware.url='' 且 websocket 地址正确。未通过则禁止连接设备。"
+      }
+    },
+    {
+      "id": "hermes-agent",
+      "repository": "https://github.com/NousResearch/hermes-agent",
+      "commit": "9fde51f1e1fa4a4095cbb3fe376e5b927a007705",
+      "role": "长任务与后台代理候选",
+      "deployment_verified": false,
+      "evidence_files": [
+        {
+          "path": "SECURITY.md",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/9fde51f1e1fa4a4095cbb3fe376e5b927a007705/SECURITY.md",
+          "sha256": "b2c23edfbc2dd79f5bb882c59898cc2aef622668cec730cee76aa6ed1458a6cf"
+        },
+        {
+          "path": "pyproject.toml",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/9fde51f1e1fa4a4095cbb3fe376e5b927a007705/pyproject.toml",
+          "sha256": "7b0b1fb01078267af23945c4459e56b0c1b1a84565a7161fe6357311203c5331"
+        },
+        {
+          "path": "uv.lock",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/9fde51f1e1fa4a4095cbb3fe376e5b927a007705/uv.lock",
+          "sha256": "b2809c540cc550b192e2112c415183e559ce7472bea6f0be61238c3830aa4dea"
+        },
+        {
+          "path": "website/docs/user-guide/features/api-server.md",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/9fde51f1e1fa4a4095cbb3fe376e5b927a007705/website/docs/user-guide/features/api-server.md",
+          "sha256": "5e16a1af2dc6cc8bb3cfcd42f0cdf13218699955ef5ceb44d515174a46188739"
+        }
+      ],
+      "runtime": {
+        "python": "3.14（上游注释称仅支持 3.14；requires-python 的宽范围用于旧版升级过渡）",
+        "isolation": "独立环境；不与小智共用 venv"
+      },
+      "api_candidate": {
+        "capabilities": "/v1/capabilities",
+        "runs": "/v1/runs",
+        "run": "/v1/runs/{id}",
+        "stop": "/v1/runs/{id}/stop",
+        "status": "官方 API 候选；尚未验证部署及兼容性"
+      }
+    },
+    {
+      "id": "m5stack-stackchan-firmware-source",
+      "repository": "https://github.com/m5stack/StackChan",
+      "commit": "edfb00d39b4c95918226c70885ee2239a5685e49",
+      "role": "设备公开源码参照；StackChan 1.5.1",
+      "deployment_verified": false,
+      "evidence_files": [
+        {
+          "path": "firmware/main/CMakeLists.txt",
+          "url": "https://raw.githubusercontent.com/m5stack/StackChan/edfb00d39b4c95918226c70885ee2239a5685e49/firmware/main/CMakeLists.txt",
+          "sha256": "1f69795ad2f83fe97d040ffe063429891a419f1a46459163531883e28baf00fe"
+        },
+        {
+          "path": "firmware/README.md",
+          "url": "https://raw.githubusercontent.com/m5stack/StackChan/edfb00d39b4c95918226c70885ee2239a5685e49/firmware/README.md",
+          "sha256": "9319860982990e97266554957eb8ca2a2c4adb9da8f6f0381e50d426f2378997"
+        }
+      ],
+      "version": "1.5.1",
+      "artifact_note": "这是源码提交标识，不是设备固件二进制的哈希；已烧录设备 binhash 未记录。"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "family-api",
+      "status": "deferred",
+      "reason": "尚未实现；不锁定版本"
+    },
+    {
+      "id": "postgres",
+      "status": "deferred",
+      "reason": "尚未实现；不锁定版本"
+    }
+  ],
+  "open_gates": [
+    "当前 Hermes 用户安装版本未知。",
+    "模型权重（包括 SenseVoice 等）尚无可核验哈希。",
+    "云服务依赖没有可在本地锁定的二进制版本。",
+    "需在后续实施时确认官方 API 的实际可用版本、访问控制和停止语义。",
+    "需确认小智镜像候选 digest 与选定源码/构建产物的对应关系及目标平台。"
+  ]
+}
