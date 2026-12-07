@@ -2,7 +2,7 @@
 okf: v0.1
 type: Index
 title: 文档索引
-description: StackChan 评估文档导航。
+description: StackChan 评估与家庭助理需求的文档导航。
 timestamp: 2026-12-07
 ---
 
