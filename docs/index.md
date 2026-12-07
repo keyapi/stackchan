@@ -1,0 +1,13 @@
+---
+okf: v0.1
+type: Index
+title: 文档索引
+description: StackChan 评估文档导航。
+timestamp: 2026-12-07
+---
+
+# 文档索引
+
+- [变更日志](log.md)
+- [调研](research/index.md)
+- [参考](reference/index.md)
