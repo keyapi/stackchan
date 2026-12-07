@@ -10,4 +10,5 @@ timestamp: 2026-12-07
 
 - [变更日志](log.md)
 - [调研](research/index.md)
+- [计划](plans/index.md)
 - [参考](reference/index.md)
