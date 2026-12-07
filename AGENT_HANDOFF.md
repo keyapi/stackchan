@@ -2,7 +2,7 @@
 okf: v0.1
 type: Reference
 title: 接手说明
-description: 回家后的 Agent 从这里接着做，不要重复烧录或改去 1.6.2。
+description: 下一手从这里接着做。设备已连上 babu，不要重复烧录或改去 1.6.2。
 timestamp: 2026-12-07
 ---
 
@@ -10,9 +10,11 @@ timestamp: 2026-12-07
 
 ## 现在停在哪
 
-- 设备是 M5Stack 官方 StackChan，主控 ESP32-S3，16MB 闪存。当时那台 Windows 电脑上的串口是 `COM4`，MAC `dc:b4:d9:77:0c:cc`。
-- 2026-12-07 已用 esptool v5.7.0 写入官方 `StackChan-UserDemo V1.5.1`，回读哈希通过。Wi-Fi 和 StackChan World 配对已被清空。
-- 官方 1.6.0 / 1.6.2 源码明确关闭配网热点，并改走 App 蓝牙配网。不要为了「更新」刷这两版，否则填自定义 OTA 的网页入口没有了。
+- 设备是 M5Stack 官方 StackChan，主控 ESP32-S3，16MB 闪存。MAC `dc:b4:d9:77:0c:cc`。2026-12-07 晚上它在局域网 `192.168.31.80`。
+- 固件仍是官方 `StackChan-UserDemo V1.5.1`。当晚 OTA 日志写明没有可升级固件。不要刷 1.6.0 / 1.6.2。
+- 语音服务已经在 babu（`192.168.31.100`）上跑着，不是 Docker 的 `8003` / `8000`。OTA `http://192.168.31.100:16688/xiaozhi/ota/`，WebSocket `ws://192.168.31.100:16689/xiaozhi/v1/`。短句由小麦在大约 2 到 3 秒内开口。
+- 小麦的语音工具有 `get_weather`（默认地点北京通州，Open-Meteo）。没有 `web_search`，没有在线点歌。说「爱马仕」会整段切到 Hermes 并记住；Hermes 语音通路不许调用工具。要回到小麦，说「小麦」。
+- 当晚证据、呼名误听、天气实况和点歌否决写在 [晚上接通记录](docs/research/2026-12-07-evening-bringup.md)。Hub 的代码改动在 babu 上，不在本仓库。
 - 烧录用的 bin 和 esptool 留在当时那台电脑的 `Downloads\stackchan-fw`，不入库。
 
 ## 用户要的产品
@@ -26,14 +28,20 @@ timestamp: 2026-12-07
 ## 不要做的事
 
 - 不要刷官方 1.6.2，不要绑定 StackChan World。官方 App 和已联网的 AI Agent 会检查更新并升回去。
-- 不要把会翻网页的 Hermes 放进语音回合的工具名单。
-- 不要在还没跑通短问答之前，换 Hermes-StackChan 整套固件。那套默认 TTS 是日语 `sanoTTS-jp`，中文语音要另接。
+- 不要把会翻网页的 Hermes 放进语音回合的工具名单。不要把 `web_search` 加回小麦。
+- 不要在 Windows 上再装 Hub，也不要再起一份 Docker 版服务去占 `8000` / `8003`。
+- 配网若重来：先保存高级选项里的自家 OTA，再保存 Wi-Fi。两个按钮是分开的，只点 Wi-Fi 不会写入 OTA。
+- 不要在还没把「立刻返回、完成后补播」做出来之前，换 Hermes-StackChan 整套固件。那套默认 TTS 是日语 `sanoTTS-jp`，中文语音要另接。
 
-## 回家后的第一段任务
+## 下一手
 
-1. 在和机器人同一个 2.4GHz 局域网的电脑上，用 Docker 只跑 `xiaozhi-esp32-server`。确认浏览器打开 `http://<电脑局域网IP>:8003/xiaozhi/ota/` 能看到接口正常，以及它下发的 WebSocket 是 `ws://<电脑局域网IP>:8000/xiaozhi/v1/`。Docker 日志里的地址经常是容器地址，以电脑的局域网 IP 为准，并写进 `data/.config.yaml` 的 `server.websocket`。
-2. 机器人进 AI Agent。屏幕应出现 `Xiaozhi-xxxx`。手机连上后打开 `192.168.4.1`，Advanced 里填上面的 OTA 地址，不要填管理后台。Wi-Fi 只选 2.4GHz。保存 OTA 之前不要让它连上官方云，否则可能自己升到 1.6.x。
-3. 服务端 `Intent` 用 `function_call`。语音工具名单里不要放 `web_search`，也不要放 Hermes 浏览器。系统提示要求短句。
-4. 先只验证闲聊能在几秒内开口。通过之后再加两个工具：路况用一次地图 HTTP 接口；重活用「立刻返回、完成后补播」的委派，不要让语音模型干等 Hermes。
+短问答和通州天气的服务端查询已经做完。用户还没有在 23:32 那次重连之后，亲口再问一次天气。先确认小麦被问「通州现在天气」时会调用 `get_weather` 并念出实况。
 
-固件对比和评分在 [路线评估](docs/research/2026-12-07-route-evaluation.md)。产品需求和平行调研分轨在 [家庭助理](docs/research/2026-12-07-family-assistant.md)。平行调研从后一份文档开工，不要只根据固件评估猜需求。
+然后只做这两件，不要并行铺开：
+
+1. 路况用一次地图 HTTP 接口，挂在小麦上。不要交给浏览器，也不要交给现在这条不许用工具的 Hermes 语音通路。
+2. 长任务改成「立刻返回、完成后补播」。现在的「爱马仕」是把整台设备切到 Hermes，后续每句都变慢，而且那条通路明确禁止工具。这不是要的委派形状。
+
+在线点歌用户要，这一手没有接。先读接通记录里的「放歌」，再决定。不要把 mp3 目录当成用户已经接受的方案。
+
+当晚证据在 [晚上接通记录](docs/research/2026-12-07-evening-bringup.md)。固件对比在 [路线评估](docs/research/2026-12-07-route-evaluation.md)。产品需求在 [家庭助理](docs/research/2026-12-07-family-assistant.md)。上午写的「回家后用 Docker 起 8003」已经过时，不要再做一遍。
