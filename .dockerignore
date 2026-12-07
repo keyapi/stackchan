@@ -1,0 +1,12 @@
+# Explicit allowlist: generated runtime config/settings/secrets NEVER enter builds.
+**
+!deploy/
+!deploy/voice/
+!deploy/voice/Dockerfile
+!deploy/voice/container_entry.py
+!tools/
+!tools/p1_prepare.py
+!data/
+!data/p1/
+!data/p1/build/
+!data/p1/build/**

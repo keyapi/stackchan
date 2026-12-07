@@ -1,0 +1,47 @@
+{
+  "schema_version": "p1-source-evidence/v1",
+  "source_commit": "40959930187bc8de738ce240eda635981332f70e",
+  "checked_at": "2026-12-07",
+  "files": [
+    {
+      "path": "main/xiaozhi-server/config/config_loader.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/config/config_loader.py",
+      "sha256": "c4b4f385413c851739b7a419d77949d7505d6c7362e647ad2c38e4e346686f54"
+    },
+    {
+      "path": "main/xiaozhi-server/core/connection.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/connection.py",
+      "sha256": "1416d5a2dff9be7209eb1b1885b328dee61b1d7ace38102198f73de7d7e67a1d"
+    },
+    {
+      "path": "main/xiaozhi-server/core/utils/prompt_manager.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/utils/prompt_manager.py",
+      "sha256": "146195a26f360c2b32154214c7030d3d90c02c052bb1a2dca7905b7808a1706f"
+    },
+    {
+      "path": "main/xiaozhi-server/core/providers/asr/fun_local.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/providers/asr/fun_local.py",
+      "sha256": "1f8df28ee5f0a1dd23948211e92c2caddf0d440191f7d0b82b2b0e13788ebf6a"
+    },
+    {
+      "path": "main/xiaozhi-server/core/providers/vad/silero.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/providers/vad/silero.py",
+      "sha256": "aa375cd237c262338b391f8826f35bfe9b3c9e4c77a197bfe75490806d825114"
+    },
+    {
+      "path": "main/xiaozhi-server/core/providers/memory/nomem/nomem.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/providers/memory/nomem/nomem.py",
+      "sha256": "fdbd6e934a33335003919b81f541d79f1b3cd1fdfde458f1630f88857b293e7a"
+    },
+    {
+      "path": "main/xiaozhi-server/core/handle/helloHandle.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/handle/helloHandle.py",
+      "sha256": "45e28e52f1f087beee9321a198bb4ebae2d3204c070ae6a79cdd1638c7f5bbf7"
+    },
+    {
+      "path": "main/xiaozhi-server/core/providers/tools/unified_tool_handler.py",
+      "url": "https://raw.githubusercontent.com/xinnan-tech/xiaozhi-esp32-server/40959930187bc8de738ce240eda635981332f70e/main/xiaozhi-server/core/providers/tools/unified_tool_handler.py",
+      "sha256": "e3038bb94ad8fc5166cebac3174b82efdc74becef0fedebce554f2d21915f4d3"
+    }
+  ]
+}

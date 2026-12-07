@@ -1,0 +1,3 @@
+# Local P1 preparation/checking only; not the server runtime.
+-r requirements-p0.lock
+PyYAML==6.0.3

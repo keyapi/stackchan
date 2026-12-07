@@ -1,0 +1,50 @@
+name: stackchan-p1
+services:
+  voice:
+    image: stackchan-p1:4095993
+    build:
+      context: ../..
+      dockerfile: deploy/voice/Dockerfile
+    restart: "no"
+    init: true
+    stdin_open: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "${P1_BIND_IP:-127.0.0.1}:8000:8000"
+      - "${P1_BIND_IP:-127.0.0.1}:8003:8003"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - type: bind
+        source: ${P1_BUNDLE_DIR:?set absolute bundle path}/runtime
+        target: /opt/p1-runtime
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${P1_BUNDLE_DIR:?set absolute bundle path}/runtime/config.json
+        target: /opt/xiaozhi-esp32-server/config.yaml
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${P1_BUNDLE_DIR:?set absolute bundle path}/runtime/config.json
+        target: /opt/xiaozhi-esp32-server/data/.config.yaml
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${P1_BUNDLE_DIR:?set absolute bundle path}/runtime/no-firmware
+        target: /opt/xiaozhi-esp32-server/data/bin
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${P1_MODELS_DIR:?set absolute models path}
+        target: /opt/xiaozhi-esp32-server/models
+        read_only: true
+        bind: {create_host_path: false}
+    tmpfs:
+      - /tmp:size=128m
+      - /opt/xiaozhi-esp32-server/tmp:size=128m
+      - /opt/xiaozhi-esp32-server/data:size=16m

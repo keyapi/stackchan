@@ -1,0 +1,6 @@
+{
+  "lan_ip": "__SET_COMPUTER_RFC1918_IPV4__",
+  "llm_base_url": "https://example.invalid/v1",
+  "llm_model": "__SET_AVAILABLE_NON_REASONING_MODEL__",
+  "llm_api_key": "__SET_KEY_IN_PRIVATE_LOCAL_COPY__"
+}
