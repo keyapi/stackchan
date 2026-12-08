@@ -7,6 +7,8 @@ timestamp: 2026-12-07
 
 # 调研
 
+- [2026-12-08 喜马拉雅正式接入核查、儿童内容目录与跨重启进度设计](2026-12-08-children-catalog-and-progress.md)
+
 - [2026-12-08 用户Google音乐方案存档与核对](2026-12-08-google-music-proposal.md)
 
 - [2026-12-08 网易云405、账号接入与音乐儿童内容源复核](2026-12-08-music-provider-auth.md)
