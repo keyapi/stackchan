@@ -2,8 +2,14 @@
 okf: v0.1
 type: Research
 title: 喜马拉雅正式接入核查、儿童内容目录与跨重启进度设计
-description: 核实喜马拉雅开放平台接入边界，对比社区开源方案，采用 Audiobookshelf + 薄适配层实现故事/诗词/英语与跨重启续播。
-tags: [children-audio, audiobookshelf, ximalaya, progress, family-assistant]
+description: 核实喜马拉雅开放平台接入边界，对比社区开源方案，评估 babu 资源与内存账，形成 Audiobookshelf 薄适配离线实现与暂缓部署决策。
+date: 2026-12-08
+last_updated: 2026-12-08
+applies_when:
+  - "评估喜马拉雅、小宇宙或第三方音频平台接入 StackChan 1.5.1 时"
+  - "决定故事/古诗/英语目录与跨重启续播要不要部署 Audiobookshelf 或 Docker 时"
+  - "核对 babu 内存占用、双 Hub 暂存隔离或 0-2 岁低龄音频边界时"
+tags: [children-audio, audiobookshelf, ximalaya, progress, family-assistant, babu]
 timestamp: 2026-12-08
 ---
 
@@ -66,10 +72,46 @@ timestamp: 2026-12-08
    - `router.py` 新增故事/古诗/英语点播与「继续听上次的故事/古诗/英语」正则路由，不经 LLM 或 Hermes；与现有音乐/儿歌在单喇叭上严格互斥，暂停/续播/下一首/停止/音量自动转发给当前活动播放器。
    - 显式 `guest` 上下文禁止读取家庭收听进度（`guest_denied`），且播放时从 `0.0` 起播、不回写任何进度。建议在 Audiobookshelf 为客厅建立专用非管理员用户（如 `family_kids`），只开放儿童精选库。
 
-## 五、本轮验证与尚未完成
+## 五、babu 资源实测、内存账与暂缓部署决策
 
-- **已验证（离线）**：私有代码库 `codex/audiobookshelf-adapter` 上本机 `python -m unittest discover -s tests` 122 项通过（10 项按环境跳过，含新增 13 项 ABS 安全/定位/跨重启续播/低龄过滤/访客隔离/路由互斥测试）；`node --test tests/account_server.test.cjs` 10 项通过。
-- **尚未验证**：
-  - 尚未在 `babu` 安装或启动 Audiobookshelf，未修改运行中的语音暂存（PID 164423）、账号 broker（PID 163036）或原 Hub（PID 22781）。
+2026-12-08 对 `babu`（`100.82.117.47`，Ubuntu 24.04.3 LTS `x86_64`）只读检查结果：
+
+| 项目 | 现场实测值 | 说明 |
+|---|---|---|
+| 总内存 / 当前可用 | 7.6 GiB / **5.1 GiB** | 余量充足，但仍应控制常驻进程数与维护面 |
+| 磁盘可用空间 | **90 GiB**（`/` 116G，已用 19%） | 足够存放家庭音频或自托管库 |
+| 当前三进程 RSS | 原 Hub `22781` 447 MB；语音暂存 `164423` 405 MB；网易云账号 broker `163036` 115 MB | 两份 Hub 只是暂存隔离期临时并存，正式切换后只留一份（~400–450 MB）；broker 为 Node/V8 常驻 |
+| 容器与媒体工具 | **未装 Docker / Podman**；已有 `ffmpeg` / `ffprobe`（`~/.hermes/tools/ffmpeg-9.0.1-linux-x64/bin/`） | 端口 `13378` 空闲；若装 Audiobookshelf 可直接用官方 Ubuntu `amd64` 包（如 `v2.38.0`）或免 `sudo` `dpkg-deb -x` 解包，**不必单为它装 Docker**（Docker 引擎本身还会多占约 100–150 MB） |
+
+**为什么先不部署 Audiobookshelf（明确决策）**：
+
+1. **定位边界**：Audiobookshelf 本身不负责语音识别、网易云或推流到 1.5.1（这些全由 Hub / `assistant_bridge` 完成），它只负责「家长网页/手机 App 管理 + 播客 RSS 自动拉取 + 跨重启/跨设备续播进度」，常驻约 120–200 MB。
+2. **低龄阶段现实需求**：0–2 岁阶段以 1–3 分钟短儿歌/古诗/哄睡音频为主，精确到秒的长篇断点并非眼下强刚需；若回家确认只是几十个本地文件且不需要手机 App 管理/同步，普通分目录即可（0 额外常驻进程）。
+3. **单一变量原则**：回家首次音乐物理实测前，保持 `babu` 运行中的语音暂存（PID 164423）停在已模拟通过的 `codex/music-provider-auth`，不提前改代码或新增常驻服务，便于精准定位真实扬声器与拾音表现。
+
+## 六、经验沉淀（供后续 Agent 避坑）
+
+### Context
+在网易云账号音乐完成 WS 模拟后，推进喜马拉雅正式接入核查、故事/古诗/英语目录及跨重启进度设计；期间用户及时追问「是否已有标准开源方案」「`babu` 内存账与 Audiobookshelf 的真正目的」，避免了盲目造轮子和提前过度部署。
+
+### Guidance
+- **先查现成标准开源方案，再决定自己写多少**：目录管理、RSS 订阅、多用户跨重启进度不要自己手写 JSON + SQLite 后台；但也要诚实区分「开源后端能替代什么」和「StackChan 1.5.1 裸 Opus 出口仍需要的薄胶水」。
+- **部署前先只读核对目标机环境与内存账**：本次提前只读发现 `babu` 没装 Docker、已有 `ffmpeg/ffprobe`、可用内存 5.1 GiB 且双 Hub 只是临时隔离态，避免了按 Docker 假设直接下发命令。
+- **不把喜马拉雅、Google 调研占位脚本或逆向 Cookie 当可行前提**：先查官方开放平台条款，确认个人不支持 API、企业 API 也不给裸音频地址后，果断止损。
+- **先跑物理验收、看清家中故事机实物，再决定是否常驻新服务**。
+
+### Why This Matters
+既避免了重复造轮子，也避免了在还没摸清真实使用习惯（故事机文件量、是否用手机 App 管理、1.5.1 拾音实效）之前给 `babu` 堆砌额外常驻进程或 Docker 维护负担。
+
+### When to Apply
+后续评估任何新音频源（如**小宇宙**）、新媒体后端或准备在 `babu` 新增常驻服务前，均应先走「官方合规核查 → 社区标准方案对比 → `babu` 资源与变量隔离评估 → 离线验证」顺序。
+
+## 七、本轮验证与后续待办
+
+- **已验证（离线）**：私有代码库 `codex/audiobookshelf-adapter`（提交 `0ef9143`）上本机 `python -m unittest discover -s tests` 122 项通过（10 项按环境跳过，含新增 13 项 ABS 安全/定位/跨重启续播/低龄过滤/访客隔离/路由互斥测试）；`node --test tests/account_server.test.cjs` 10 项通过。
+- **尚未执行 / 未验证**：
+  - **已明确暂缓部署**：未在 `babu` 安装 Docker 或 Audiobookshelf，未修改运行中的语音暂存（PID 164423）、账号 broker（PID 163036）或原 Hub（PID 22781）。
   - 真实设备音乐物理实测（扬声器、播放中拾音、暂停续播、下一首、自然接歌）仍待用户在场执行。
-  - 家中实体故事机品牌型号及是否具备合法数据导出能力，待用户回家查看后确认。
+  - 家中实体故事机品牌型号及是否具备合法数据线/TF 卡导出能力，待用户回家查看。
+  - **新增后续调研项**：调研 **小宇宙（Xiaoyuzhou FM）** 是否能接入（核查公开 RSS / 官方接口 / 授权方式，不走逆向抓 Cookie；评估是否可直接订阅进播客源或仅作为手机端补充）。
+

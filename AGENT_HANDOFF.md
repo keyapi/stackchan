@@ -15,8 +15,9 @@ timestamp: 2026-12-07
 读[喜马拉雅接入核查、儿童目录与跨重启进度设计](docs/research/2026-12-08-children-catalog-and-progress.md)：
 - **喜马拉雅官方路径核实**：个人开发者不支持 API 与智能硬件；企业服务端 API 也不再直接返回音频播放地址，须用官方 SDK + 数据回传。短期不接喜马拉雅，不执行复制 Cookie 或刷机方案。
 - **标准开源选型**：故事/古诗/英语目录与跨重启断点续播采用自托管 [Audiobookshelf](https://github.com/advplyr/audiobookshelf)（网页/手机管理 + RSS + 多用户 SQLite 进度），结合家庭低龄启蒙阶段（0–2 岁）设置短时长与音量上限。
-- **离线代码已落新分支（未部署到 babu）**：私有代码库 `keyapi/stackchan-hub-patches` 分支 `codex/audiobookshelf-adapter`（提交 `0ef9143`，基于 `codex/music-provider-auth` @ `fa745cb`）新增回环 Audiobookshelf 薄适配、`FfmpegFrames` 定位（`-ss`）、故事/古诗/英语/续播确定性路由及访客隔离；本机 122 项 Python 测试（10 跳过）、10 项 Node 测试通过。文档分支 `codex/children-catalog-progress`（基于 `codex/music-account-handoff` @ `1a467ed`），未合并 `main`，保留远端 `main` 的 `53e0ddb` 与工作区未提交的 Google Drive 同步文件。
-- **下一步**：① 用户回家在机器人旁按[音乐实测清单](docs/reference/music-physical-test.md)验收真实扬声器与播放中拾音；② 查看家中实体故事机型号及是否有合法导出接口；③ 音乐实测稳定后，再决定是否在 `babu` 独立启动 `127.0.0.1:13378` 的 Audiobookshelf 并联调新分支。
+- **离线代码已落新分支（已决定暂缓部署到 babu）**：私有代码库 `keyapi/stackchan-hub-patches` 分支 `codex/audiobookshelf-adapter`（提交 `0ef9143`，基于 `codex/music-provider-auth` @ `fa745cb`）新增回环 Audiobookshelf 薄适配、`FfmpegFrames` 定位（`-ss`）、故事/古诗/英语/续播确定性路由及访客隔离；本机 122 项 Python 测试（10 跳过）、10 项 Node 测试通过。文档分支 `codex/children-catalog-progress`（基于 `codex/music-account-handoff` @ `1a467ed`），未合并 `main`，保留远端 `main` 的 `53e0ddb` 与工作区未提交的 Google Drive 同步文件。
+- **`babu` 资源只读复核与暂缓部署结论**：`babu` 为 Ubuntu 24.04.3 LTS (`x86_64`)，可用内存 5.1 GiB / 磁盘 90 GiB 空闲，**未装 Docker/Podman**（已有 `ffmpeg/ffprobe`，端口 `13378` 空闲）；当前原 Hub 447 MB + 语音暂存 405 MB（暂存隔离期临时双份）+ 账号 broker 115 MB。**明确暂不部署 Audiobookshelf、不装 Docker**，先保持现网与暂存原样。
+- **下一步**：① 用户回家在机器人旁按[音乐实测清单](docs/reference/music-physical-test.md)验收真实扬声器与播放中拾音；② 查看家中实体故事机型号及是否有合法导出接口，再决定走 Audiobookshelf（可用原生包，不必装 Docker）还是极简本地分目录；③ 新增调研项：**小宇宙（Xiaoyuzhou FM）是否能合规接入**（公开 RSS / 官方接口，不抓 Cookie）。
 
 ## 额度收尾交接：先读这里，不继续扩展部署
 

@@ -9,6 +9,8 @@ timestamp: 2026-12-07
 
 ## 2026-12-08
 
+- **更新**: 补充 babu 只读资源核查（Ubuntu 24.04.3 / 5.1 GiB 可用内存 / 90 GiB 磁盘 / 未装 Docker / 三进程 RSS 账单）、Audiobookshelf 定位取舍与暂缓部署决策、会话经验沉淀，以及新增后续调研项「小宇宙是否能合规接入」。同步更新 [调研与设计](research/2026-12-08-children-catalog-and-progress.md) 与接手说明；保持原 Hub 与运行暂存原样。
+
 - **喜马拉雅核查与Audiobookshelf薄适配离线实现**: 只读复核babu原Hub(22781)/语音暂存(164423)/账号broker(163036)全部与交接基线一致；核实喜马拉雅开放平台个人不支持API与智能硬件、企业服务端API亦不再直接返回音频播放地址，短期不接喜马拉雅。对比小智内置play_music、刷机Navidrome、电子书TTS与Audiobookshelf后，选定Audiobookshelf做故事/古诗/英语及跨重启进度后端，并在私有代码库新分支 `codex/audiobookshelf-adapter`（提交 `0ef9143`）完成回环薄适配、ffmpeg `-ss` 定位、0-2岁低龄时长/音量护栏、访客隔离与确定性语音路由；本机122项Python测试（10跳过）与10项Node测试通过。未部署babu、未启动ABS、未放音。新增[调研与设计](research/2026-12-08-children-catalog-and-progress.md)。
 
 - **网易云账号路径与405复核**: 相同匿名GET自行恢复200，不能认定HTTP方法错误；新增缓存、串行请求和405/429/-460/-7冷却。用户妻子扫码后后台登录有效，修二维码轮询误报失效；仅在独立账号broker保管Cookie，现有Hub改接有限本机接口。取歌weapi验证完整冬雨/小兔子音源，账号原生WS模拟点播/12首儿歌连播/控制/取消通过，全程无远程物理放音。最终暂存164423、账号broker163036，恢复此前出声偏好，原Hub22781及散列不变。新增[账号和内容源复核](research/2026-12-08-music-provider-auth.md)，对照Google提供三仓实际匿名/ResourceLink/音频封装前提；喜马拉雅等仍待正式接入，未导Cookie。
