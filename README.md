@@ -8,6 +8,8 @@ timestamp: 2026-12-07
 
 # StackChan
 
+2026-12-08最新进展：[网易云账号暂存与验证](docs/research/2026-12-08-music-provider-auth.md)、[用户Google方案存档及判断](docs/research/2026-12-08-google-music-proposal.md)。官方1.5.1已接独立暂存，账号整曲及WS模拟通过；原Hub不变，真实扬声器/播放中拾音待用户在场验收。继续先读接手说明，下方P0/P1“尚未连接”等是早期记录。
+
 这台机器已经刷回官方固件 **1.5.1**。本仓库保存 2026-12-07 的路线评估，供回家后继续，不必从头调研。
 
 先读 [接手说明](AGENT_HANDOFF.md)。产品需求在 [家庭助理](docs/research/2026-12-07-family-assistant.md)，固件路线在 [路线评估](docs/research/2026-12-07-route-evaluation.md)。

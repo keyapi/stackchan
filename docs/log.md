@@ -7,8 +7,23 @@ timestamp: 2026-12-07
 
 # 变更日志
 
+## 2026-12-08
+
+- **网易云账号路径与405复核**: 相同匿名GET自行恢复200，不能认定HTTP方法错误；新增缓存、串行请求和405/429/-460/-7冷却。用户妻子扫码后后台登录有效，修二维码轮询误报失效；仅在独立账号broker保管Cookie，现有Hub改接有限本机接口。取歌weapi验证完整冬雨/小兔子音源，账号原生WS模拟点播/12首儿歌连播/控制/取消通过，全程无远程物理放音。最终暂存164423、账号broker163036，恢复此前出声偏好，原Hub22781及散列不变。新增[账号和内容源复核](research/2026-12-08-music-provider-auth.md)，对照Google提供三仓实际匿名/ResourceLink/音频封装前提；喜马拉雅等仍待正式接入，未导Cookie。
+
+- **在线儿歌点播与动态连播**: 暂存改为在线标题搜索、儿童来源优先与替代可播版本、12首批次去重分页和自动换曲，补同WS搜歌取消、来源失败有界退出。100项本地测试（10跳过）、babu49项离线测试通过；真实在线模拟曾点播与短样本连播通过，随后匿名搜索持续code405，最新版本稳定性未验收。最终暂存149739恢复此前授权的出声偏好，无远程物理放音，原Hub22781及散列不变。新增[儿童内容调研](research/2026-12-08-children-audio.md)，区分正规内容平台、下载候选与实体故事机未知导出能力；未登录/下载曲库。
+
+- **按授权解除暂存静音**: 用户仍在外，先检查无活动WS连接，再仅重启暂存到PID141653并确认device_audio_muted=false，未主动触发播放；原Hub/PID/启动时间及三文件SHA不变。开着AI.AGENT与当前WS通道在线不是同一观察项，不据此判断设备关机。新增[物理测试清单](reference/music-physical-test.md)，涵盖自然放歌澄清、冬雨、暂停续播、儿歌换版和页面停止后备。
+- **更新暂存放歌修复并静音回归**: 用户授权外出时更新，旧暂存92943备份后仅替换四模块，新暂存122371启动；物理输出默认静音，受限独立模拟客户端五项原生WS用例通过，无内部标记朗读。原Hub22781、启动时间及三文件SHA不变。当前机器人未连接，与更新前一致；回家需先解除暂存静音再物理测试，不改OTA。见[部署记录](research/2026-12-08-staging-fix-deployment.md)。
+- **确认真实暂存接入并定位放歌失败**: 08:38:32真实设备hello及当前在线状态证明已切到16698/16699；自然说法“能给我放个歌听吗”漏路由，普通模型的内部play_music标记被TTS朗读。副本补自然表达、无歌名澄清与跨chunk标记拦截回归；用户外出，未更新/重启运行暂存或远程放音。见[故障记录](research/2026-12-08-first-device-music-failure.md)。
+- **准备独立设备暂存与可逆接入**: 核实已配网1.5.1的Advanced可反复改OTA，无须Factory Reset；连接超时进入热点保留SSID，用户选择临时关2.4GHz，babu已确认有线。独立16698/16699进程启动，固定无升级OTA合成POST、16kHzWS握手和原16688回退响应通过，未改原Hub。第一轮仅短问答和音乐，设备真实接入仍待用户完成。见[调研](research/2026-12-08-device-staging-access.md)与[回退手册](reference/device-staging-cutover.md)。
+- **真实隔离验证Hermes与在线音乐**: 确认历史设备hello为16kHz/单声道/60ms、无aec声明；新音乐路径补齐16/24kHz适配。通过Landlock隔离的真实模型和web_extract、冬雨/两只老虎在线音源、两采样率编解码、完整曲目EOF及真实流控制检查；发现Hermes oneshot仍启独立gateway，补所有权锁和退出确认。暂存gateway与临时凭据已清理，原Hub文件散列/PID/启动时间未变，设备保持关闭。见[真实暂存验证](research/2026-12-08-staging-validation.md)和[晨间步骤](reference/morning-validation.md)。
+- **归档 Hub 定制代码并准备副本实现**: 通过 SSH 只读确认上游为 justhalfbit/xiaozhi-hub-server，记录三候选提交的版本歧义，导出三文件至独立私有库 keyapi/stackchan-hub-patches；补丁预检及字节散列复现通过。副本准备持久 Hermes 任务/CLI worker、明确委派路由、网易云兼容在线点歌与家长儿歌队列、Opus 下行和可选 Hub 接口补丁。61项离线测试在WSL全部通过；真实身份/通知、在线账号、编解码与设备播放未验证。复核生产三文件散列、PID及启动时间未变，不动服务或设备。见[归档与实现记录](research/2026-12-08-hub-archive-and-offline-implementation.md)。
+
 ## 2026-12-07
 
+- **连通 babu SSH 并只读核查基线**: 用户添加专用公钥后测试成功，主机名 Babu；确认 Hub 非 git 目录且服务 active/running，读取三文件 SHA-256 并静态解析，定位 Hermes `v0.23.6` / `a6d60ed`。保存[现场基线](reference/babu-ssh-baseline.md)，更新接手说明以免按过期手册重复部署。未读取秘密配置，未修改服务器、服务或设备，未运行 Hermes 或音乐。
+- **跟进晚间 Hub 实机接通后的委派与音乐需求**: 新增[家里 Cursor 代码归档指令](reference/cursor-hub-code-archive.md)，要求独立仓库保存三文件、确认精确 Hub 基线、导出脱敏和副本补丁检查，不动运行服务；新增[异步委派与歌曲儿歌调研](research/2026-12-07-hub-delegation-and-music.md)，区分粘性模型切换与持久后台任务，核查 Hermes Runs/CLI、MCP 音乐资源协议、Music Assistant 和 WS Opus 出口。将在线点歌/儿歌及播放控制纳入近期验收，列明当前 Hub/1.5.1 的全部适配缺口。本轮仅研究与本地文档，无服务器、设备、账号或音乐播放操作。
 - **准备P1最小语音部署**: 新增[单服务部署手册](reference/p1-local-deployment.md)、固定源码导出与配置预检、Compose／Dockerfile模板、模型文件清单与OTA离线／显式探测工具。源码确认function_call空数组仍会进入工具路径，因此P1空工具闲聊改用nointent，nomem保持无长期记忆；同一受限配置覆盖默认／自定义文件以防合并回默认插件，固件目录只读且必须完全为空。仅本地准备和离线／mock检查，没有构建镜像、启动服务、连接设备或babu。
 - **完成P0本地准备**: 依照整体推荐固定公开小智／Hermes／1.5.1源码提交与11个来源文件SHA-256，记录镜像候选digest和未验证门槛；定义家庭接口v0与Hermes官方Runs候选映射，准备12项需求对应48个合成场景、26条消息正反例，以及离线校验工具和防误通过回归检查。新增[回家交接](reference/home-handoff.md)，特别要求连接设备前核查OTA POST不下发固件；没有操作设备、babu、Docker服务或真实账号。调研先提交推送至 `codex/family-assistant-p0`，P0产物独立保存。
 - **整体架构与落地计划**: 新增[整体框架对比](research/2026-12-07-family-assistant-architecture.md)与[分阶段计划](plans/2026-12-07-family-assistant-rollout.md)，比较小智、Assist/Wyoming、LiveKit、Pipecat、Mem0、Letta、LangGraph、Temporal、n8n、Dify 与 Hermes 的适用边界。建议小智语音 + 家庭授权／原始事件库 + 隔离的 Hermes 异步执行；明确 profile 不构成租户安全边界、客厅播报另需授权、成长原文先持久化。补充请求级确认、恢复／去重、技能产物与阶段验收及未验证项。只更新文档，未改代码或配置、未操作设备或服务器，未提交、未推送。

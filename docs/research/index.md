@@ -7,6 +7,18 @@ timestamp: 2026-12-07
 
 # 调研
 
+- [2026-12-08 用户Google音乐方案存档与核对](2026-12-08-google-music-proposal.md)
+
+- [2026-12-08 网易云405、账号接入与音乐儿童内容源复核](2026-12-08-music-provider-auth.md)
+
+- [2026-12-08 儿童内容在线点播、连播与故事机资源路线](2026-12-08-children-audio.md)
+
+- [2026-12-08 暂存修复部署与静音模拟回归](2026-12-08-staging-fix-deployment.md)
+- [2026-12-08 真实暂存接入成功与play_music朗读故障](2026-12-08-first-device-music-failure.md)
+- [2026-12-08 已配网1.5.1改OTA与独立暂存接入](2026-12-08-device-staging-access.md)
+- [2026-12-08 AEC、音频协商与真实Hermes/在线音乐暂存验证](2026-12-08-staging-validation.md)
+- [2026-12-08 Hub 来源核实、私有归档与副本最小实现](2026-12-08-hub-archive-and-offline-implementation.md)
+- [2026-12-07 现有 Hub 的 Hermes 异步委派与歌曲儿歌播放](2026-12-07-hub-delegation-and-music.md)
 - [2026-12-07 家庭助理整体架构与框架对比](2026-12-07-family-assistant-architecture.md)
 - [2026-12-07 家庭助理需求与调研框架](2026-12-07-family-assistant.md)
 - [2026-12-07 快问轨：天气、通州交通与养育常识的一次调用接口](2026-12-07-quick-questions.md)

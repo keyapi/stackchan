@@ -8,6 +8,60 @@ timestamp: 2026-12-07
 
 # 接手说明
 
+## 额度收尾交接：先读这里，不继续扩展部署
+
+用户要求额度耗尽前Git提交、包含Google调研与本项目判断，供其他agent接手。[Google方案存档和逐项核对](docs/research/2026-12-08-google-music-proposal.md)与[账号接入复核](docs/research/2026-12-08-music-provider-auth.md)是本轮入口。下方账号与暂存状态为最新已验证事实，后面的匿名405等为历史阶段。
+
+私有代码已推送 `keyapi/stackchan-hub-patches` 的 `codex/music-provider-auth`，最新 `fa745cb`（实现提交 `88ad54f`）。主文档交接在 `codex/music-account-handoff`，未合并main；远端main为家里Cursor的`53e0ddb`，不要覆盖它，后续合并需保留现场记录。
+
+下一位agent只需：检出私有代码库codex/music-provider-auth；先只读确认原Hub22781、语音暂存164423和账号broker163036；保留官方1.5.1与16698。用户/妻子已扫码且后台有效，不索取Cookie、不要求重扫。只有用户回家在机器人旁并明确开始实测时，才验证扬声器、播放中拾音、暂停续播、下一首及自然接歌；此前不远程放音。跨天稳定性、喜马拉雅正式接口、故事/诗词/英语目录和持久进度是后续任务，不是本轮已经完成。
+
+主文档工作区另有未完成的Google Drive同步文件（.github、gdrive-sync.md及相关索引/日志内容），不应混入本轮代码提交；保留它们。独立账号Cookie、运行配置与日志只在babu，不能归档到Git。两个暂存launcher没有加入系统自启动；babu重启后先账号、后语音，原Hub保持原样。
+
+## 最新接续：网易云账号暂存已通过整曲与WS模拟
+
+读[405与账号接入、Google项目复核](docs/research/2026-12-08-music-provider-auth.md)。用户在fzhpc13操作、妻子扫码的网易云登录后台已验证；“又显示失效”是二维码轮询状态问题，已修，不要要求重新扫码或传Cookie。账号broker独立PID163036，只监听127.0.0.1:16701；私有Cookie600权限，不在Hub配置或Git，重启broker可验证并恢复。fzhpc13隐藏SSH隧道本地PID17136转发16701，记录仅在私有代码库忽略目录runtime/account-tunnel.json，关网页不注销。
+
+当前语音暂存PID164423，16698/16699，backend=netease_compatible指向本机账号broker，device_audio_muted=false恢复此前授权偏好；恢复后未主动播放，检查无设备活动WS。原Hub22781、启动时间及三文件SHA未变，固件仍1.5.1、OTA不升级、Hermes/长期记忆/网页工具关闭。
+
+匿名GET本轮无改动恢复200，早期405触发原因仍未知。新版API未登录搜索-460，登录后200；取歌eapi仍-460，weapi已过完整音源。真实账号《冬雨》310.8秒、《小兔子乖乖》108.54秒完整EOF解码，账号原生模拟WS点播/儿歌动态12首/暂停续播/下一首/取消通过，均在物理静音隔离下，无音频文件落盘。109项本机Python（10跳过）、10项Node及babu46音乐/10 Node测试通过。跨天凭据、全部VIP和物理拾音/扬声器仍未验收。
+
+独立私有代码分支codex/music-provider-auth。babu重启后这两个暂存进程不会自动拉起；先运行tools/launch_account_staging.py，再运行tools/launch_device_staging.py。它们只操作各自暂存，不用systemctl停原Hub。喜马拉雅只做正式内容源对比，尚未登录、复制Cookie或解析会员内容；Google“刷机+约100行VIP解析”不可直接执行。
+
+## 最新接续：在线儿童队列已部署，匿名搜索405仍未解决
+
+读[儿童内容路线与验证](docs/research/2026-12-08-children-audio.md)。独立私有代码库`codex/children-audio`实现在线标题点播、12首动态儿歌队列、分页补充去重、自动接歌及儿童来源/编辑版筛选。100项本机测试（10跳过）、babu37音乐+12路由通过；较早真实在线模拟已点播小兔子/小星星并自动短样本换四首，随后匿名搜索持续JSON code405，原因未判定。最新代码仅补过不可用短答与同WS取消模拟，不能把早期成功证明当最新完整音源验收。
+
+当前暂存PID149739、16698/16699、出声偏好已恢复false静音标志，未远程放音；检查无活动设备WS。原Hub22781及散列/启动时间未变。先解决在线来源稳定性，再回家物理实测，不改OTA/reset/固件。故事机品牌型号尚未回复；未下载实体播放器内容，未接故事/诗词/英语点播。不要误报已达到普通音箱体验。
+
+## 最新接续：用户授权解除暂存静音，等待回家实测
+
+已仅重启暂存至PID141653，device_audio_muted=false、服务就绪；检查时无活动设备WS连接，不能据此判断机器人电源状态。原Hub22781、启动时间和三文件SHA未变，未主动触发播放。下一步按[音乐实测清单](docs/reference/music-physical-test.md)做自然放歌、冬雨、暂停续播和儿歌换版；无须改OTA或reset。此前静音记录为历史阶段，不要又要求用户解除一次。
+
+## 最新接续：用户已授权更新，暂存修复上线但物理静音
+
+见[部署与静音模拟回归](docs/research/2026-12-08-staging-fix-deployment.md)。新暂存PID122371、16698/16699；旧92943已停止并备份。设备输出device_output_muted=true，独立本机token模拟客户端五项原生WS回归通过，测试音频未送机器人。原Hub22781及散列/启动时间未变。当前物理设备未连接（更新前已如此）；回家用户在场后再解除暂存私有配置静音并仅重启暂存，重连试听。不要让用户再次改OTA或reset，也不要把模拟通过说成物理通过。
+
+## 最新接续：真实设备已连暂存，首次放歌漏路由；用户已外出
+
+读[首次物理回合故障](docs/research/2026-12-08-first-device-music-failure.md)。真实hello时间08:38:32，16k/60ms、无server-AEC，查询时仍连暂存。自然请求漏音乐路由，模型内部play_music标记被朗读；副本已补回归和流式保护，尚未上线。用户不在家，当前没有重启/更新暂存或远程播放；继续保留运行版本，不把本地修复说成已通过设备测试。回家后仅需暂存更新与重连，不必再改OTA/reset。
+
+## 最新接续：独立设备暂存已启动，等待用户完成切换
+
+见[切换与回退](docs/reference/device-staging-cutover.md)、[无reset路径调研](docs/research/2026-12-08-device-staging-access.md)。babu暂存位于`~/.local/share/stackchan-staging/20261208-device`，独立进程PID92943，HTTP16698、WS16699；原Hub仍PID22781及16688/16689。固定无升级OTA、原端口回退响应与16kHz合成握手已实际通过。用户准备让家里Cursor临时关闭2.4GHz以触发配网热点，babu已确认enp1s0有线；已明确不reset、不清Wi-Fi，只改Advanced OTA端口，恢复2.4后重启。尚未收到真实设备hello，不要声称物理播放通过；也不要在用户仍指向16698时擅自停止暂存。第一轮只短问答和音乐，Hermes/长期记忆/网页工具关闭。
+
+## 最新接续：12月8日凌晨，真实暂存验证通过，设备仍关闭
+
+先读[AEC/音频协商与真实验证](docs/research/2026-12-08-staging-validation.md)、[晨间清单](docs/reference/morning-validation.md)。私有代码库`codex/staging-validation`已补16/24kHz、自带匿名在线曲库和Hermes gateway生命周期保护。真实模型、web_extract、冬雨/两只老虎完整转码及模拟WS控制已验证；没有向机器人送音频，也没有修改原运行Hub。下一步是用户醒后安排独立暂存端点和设备接入回退，不要直接部署原服务。两首免费曲目暂不需登录。家庭身份UI、自动完成通知、实际扬声器/拾音与账号歌单仍未验证。用户已关StackChan，暂存工作收尾后babu也可正常关机，不自动执行关机。
+
+## 最新接续：2026-12-08 已归档私有代码库，副本实现未部署
+
+入口为[来源与实现记录](docs/research/2026-12-08-hub-archive-and-offline-implementation.md)，代码在私有库 [keyapi/stackchan-hub-patches](https://github.com/keyapi/stackchan-hub-patches)；本机 `D:/stackchan-hub-patches`，新建暂存副本 `D:/stackchan-hub-staging-20261208-v3`。Hub 上游已确认 justhalfbit，原 ZIP 精确提交仍未知，重建基线4b6eec40并非唯一鉴定。异步任务与在线音乐已做最小副本实现和61项离线测试，但身份/通知/worker调度、真实曲库与设备尚未接线。全部默认关闭，当前不部署。生产三文件散列及服务PID/启动时间复核未变。继续先在隔离暂存环境核对实际音频协商、AEC与账号，再讨论变更窗口；不沿历史P1步骤重装一套。
+
+## 最新接续：babu SSH 已连通，现场仍运行 Hub
+
+用户已授权从 fzhpc13 经 Tailscale SSH 到 `babu@100.82.117.47`，首次只读核查见 [SSH 基线](docs/reference/babu-ssh-baseline.md)。现场是压缩包解出的 Hub，不能照下方历史准备记录再部署一套。Hub 正在运行，Hermes 源码为 `v0.23.6` / `a6d60eda2aa6d0bf59189a79647ca8e35600a141`，Hub 精确版本仍未知。已准备[独立归档指令](docs/reference/cursor-hub-code-archive.md)和[异步委派、在线歌曲儿歌方案](docs/research/2026-12-07-hub-delegation-and-music.md)。本次没有改动服务器或设备；后续先核对家里 Cursor 的归档进度。下方“尚未启动”“当前没有 SSH”等为此前阶段记录，不代表最新现场。
+
 ## 最新接续：P1 部署准备，尚未启动
 
 入口是[P1最小部署与回家步骤](docs/reference/p1-local-deployment.md)。已准备固定源码导出、单服务Compose、配置生成／离线预检、只读空固件目录与OTA检查工具。当前没有构建镜像、启动服务、连接设备或babu。先使用合成fixture与离线检查，真实启动／POST probe／设备接入按手册后续范围进行。
