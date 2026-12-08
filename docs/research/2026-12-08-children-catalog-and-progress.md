@@ -1,15 +1,15 @@
 ---
 okf: v0.1
 type: Research
-title: 喜马拉雅正式接入核查、儿童内容目录与跨重启进度设计
-description: 核实喜马拉雅开放平台接入边界，对比社区开源方案，评估 babu 资源与内存账，形成 Audiobookshelf 薄适配离线实现与暂缓部署决策。
+title: 喜马拉雅与小宇宙接入核查、儿童内容目录及跨重启进度设计
+description: 核实喜马拉雅开放平台与小宇宙接入边界，对比社区开源方案，评估 babu 资源与内存账，形成 Audiobookshelf 薄适配离线实现与暂缓部署决策。
 date: 2026-12-08
 last_updated: 2026-12-08
 applies_when:
-  - "评估喜马拉雅、小宇宙或第三方音频平台接入 StackChan 1.5.1 时"
-  - "决定故事/古诗/英语目录与跨重启续播要不要部署 Audiobookshelf 或 Docker 时"
-  - "核对 babu 内存占用、双 Hub 暂存隔离或 0-2 岁低龄音频边界时"
-tags: [children-audio, audiobookshelf, ximalaya, progress, family-assistant, babu]
+  - "评估喜马拉雅、小宇宙或第三方音频/播客平台接入 StackChan 1.5.1 时"
+  - "决定故事/古诗/英语目录、大人播客与跨重启续播要不要部署 Audiobookshelf 或 Docker 时"
+  - "核对 babu 内存占用、双 Hub 暂存隔离、M4A 管道 moov 限制或 0-2 岁低龄音频边界时"
+tags: [children-audio, audiobookshelf, ximalaya, xiaoyuzhou, podcast, progress, family-assistant, babu]
 timestamp: 2026-12-08
 ---
 
@@ -31,6 +31,32 @@ timestamp: 2026-12-08
 | 鉴权与审核要求 | OAuth2 授权码模式（`access_token` 约 2 小时、`refresh_token` 约 30 天）；服务端上线要求 IP 白名单、规范 `device_id` 及播放/浏览/曝光三类数据回传接口。 | [OAuth2 授权](https://open.ximalaya.com/doc/detailDev?articleId=72&categoryId=20) / [API 接入指南](https://open.ximalaya.com/doc/detailApi?articleId=70&categoryId=7) |
 
 **判断**：个人家庭单台 StackChan 无法通过喜马拉雅官方 API 获取裸音频直链喂给 `babu` 转码管道。家里已购喜马拉雅内容继续在手机/平板/原生支持设备收听；除非未来以企业主体对接商务（`open.bd@ximalaya.com`）确认 Linux 硬件 SDK 与费用，否则不排入近期开发。
+
+## 一（续）、小宇宙（Xiaoyuzhou FM）接入核查与 Google 方案复核
+
+针对用户在 Google 调研得到的小宇宙接入建议（公开 RSS 路线 + 社区 API/MCP 路线），逐项核查了官方/公开接口和原仓库源码：
+
+| 候选 / 说法 | 源码与接口实测核查结果 | 本项目取舍 |
+|---|---|---|
+| **Apple iTunes Search API → 公开 RSS** | **属实且最稳**。已实测直连 `https://itunes.apple.com/search?media=podcast&country=cn&term=忽左忽右`，免登录免代理返回小宇宙官方托管 RSS：`https://feed.xyzfm.space/cv4bkgpuglwp`（662 期，持续更新）。 | **首选路径**。零风控、零账号密码、标准播客协议；仅覆盖公开免费节目，付费/会员专享单集没有公开直链。 |
+| 小宇宙网页 `og:audio` / `__NEXT_DATA__` | **属实但有硬上限**。单集分享页确实含 `media.xyzcdn.net` 的 `.m4a` 直链，但节目页**最多只公开最新 15 集**、无匿名分页（参考 [`Q1NgYuNn/xyz2rss`](https://github.com/Q1NgYuNn/xyz2rss)）；密集请求会触发 503，页面改版即失效。 | 仅作单集链接补充，不做主力目录。 |
+| [`rrrrrredy/xiaoyuzhou-podcast`](https://github.com/rrrrrredy/xiaoyuzhou-podcast) | Google 将其当作播客播放方案引用，**实际定位有偏差**：它是 OpenClaw 的「iTunes→RSS 下载 + `faster-whisper` 离线转写总结」Skill，并非小智播放适配器。但其文档确认了 RSS `enclosure` 必须跟随 302 重定向。 | 不用于播放；吸取其 302 重定向经验。 |
+| [`MosesHe/xiaoyuzhoufm-mcp`](https://github.com/MosesHe/xiaoyuzhoufm-mcp) | Go 写的 MCP 服务，**并非免登录**：README 明确要求首次用手机号 + 短信验证码登录并保存 `token.json`，且仅提供搜索/元数据工具，不负责推流播放。 | **不采用**（账号风控风险）。 |
+| [`ultrazg/xyz`](https://github.com/ultrazg/xyz) | Go 逆向全量 API，README 顶部红框明确警告：**「通过第三方登录会使小宇宙账号遭到风控或封禁」**。 | **不采用账号登录态**。 |
+
+### 接入我们现有 1.5.1 链路时的 4 个真实工程坑（Google 回答未覆盖）
+
+本项目由 `babu` 上 Python 服务端用 `ffmpeg` 解码转 16kHz/单声道/60ms 裸 Opus 经 WS 推给官方 1.5.1（不给设备发 HTTP MP3 URL，不刷机）。若把小宇宙外链直接喂进现有网易云通道，会遇到四个具体问题：
+
+1. **`.m4a` 进 `ffmpeg -i pipe:0` 的 `moov atom` 坑**：MP4/M4A 若非 faststart（`moov` 原子在文件末尾），不可 seek 的标准输入管道 `pipe:0` 会导致 `ffmpeg` 直接报错失败。
+2. **HTTP 302 重定向**：播客 RSS 的统计跳转和音频 CDN 普遍走 302，而当前 `MediaHttp` 为防 SSRF 强制仅允许 HTTP 200；直连外链需要改为有界重定向（限 2–3 跳，每跳重验 HTTPS 与公网 IP）。
+3. **时长与文件上限**：现有音乐硬上限为 `720 秒 / 32 MB`，小宇宙单集常为 40–120 分钟 / 50–150 MB，需按播客类别单独放宽。
+4. **长播客把跨重启断点变成真刚需**：1 岁宝宝的 2 分钟短儿歌不急需秒级断点，但大人听 1 小时小宇宙播客必须要有跨重启续播。
+
+### 对整体选型的影响
+
+- **把「宝宝内容 + 大人小宇宙公开播客」合并考虑后，Audiobookshelf 的价值显著放大**：Audiobookshelf 原生内置 Apple iTunes 播客搜索、订阅 `feed.xyzfm.space` 等公开 RSS 并自动下载到本地磁盘；本地文件播放可彻底绕开 `.m4a` 管道 `moov` 坑与外链 302 坑，手机 App（通勤听）与客厅 StackChan 共享同一份断点进度，且**不必为小宇宙额外运行逆向 API 服务**（直接复用已有 `codex/audiobookshelf-adapter` 增加 `podcast` 书库即可）。
+- 当前仍保持**先不部署**；回家完成音乐物理实测、看清故事机实物并确认家庭是否要把大人播客一并纳入后，再决定启动 Audiobookshelf。
 
 ## 二、社区同类方案对比
 
@@ -113,5 +139,5 @@ timestamp: 2026-12-08
   - **已明确暂缓部署**：未在 `babu` 安装 Docker 或 Audiobookshelf，未修改运行中的语音暂存（PID 164423）、账号 broker（PID 163036）或原 Hub（PID 22781）。
   - 真实设备音乐物理实测（扬声器、播放中拾音、暂停续播、下一首、自然接歌）仍待用户在场执行。
   - 家中实体故事机品牌型号及是否具备合法数据线/TF 卡导出能力，待用户回家查看。
-  - **新增后续调研项**：调研 **小宇宙（Xiaoyuzhou FM）** 是否能接入（核查公开 RSS / 官方接口 / 授权方式，不走逆向抓 Cookie；评估是否可直接订阅进播客源或仅作为手机端补充）。
+  - **小宇宙后续落地待确认**：公开 RSS 路径（iTunes Search API → `feed.xyzfm.space` 等）已完成首轮核查；待确认家庭常听节目哪些有公开 RSS、是否与宝宝音频统一纳入 Audiobookshelf（若启用，则在 `codex/audiobookshelf-adapter` 增加 `podcast` 分类并放宽播客单集时长/字节上限）。
 

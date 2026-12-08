@@ -9,6 +9,7 @@ timestamp: 2026-12-07
 
 ## 2026-12-08
 
+- **补充小宇宙调研核查与 Google 方案复核**: 逐项核实小宇宙公开 RSS 与社区逆向仓库——实测免登录免代理直连 Apple iTunes Search API 可获取小宇宙官方公开 RSS（如《忽左忽右》`https://feed.xyzfm.space/cv4bkgpuglwp`）；核查确认 `rrrrrredy/xiaoyuzhou-podcast` 实为转写 Skill、`MosesHe/xiaoyuzhoufm-mcp` 需短信登录、`ultrazg/xyz` 明确警告第三方登录有封号风控，故不走账号登录态。列出接入 1.5.1 管道的四个工程坑（`.m4a` 非 faststart `moov` 进 `pipe:0`、HTTP 302 重定向、50–150 MB 长音频上限、长播客强断点需求），确认与儿童内容合并纳入 Audiobookshelf（原生 iTunes/RSS 订阅与本地下载）可直接规避；仍保持暂缓部署，待回家物理实测后再决定。同步更新 [调研与设计](research/2026-12-08-children-catalog-and-progress.md)、[调研索引](research/index.md) 与接手说明。
 - **更新**: 补充 babu 只读资源核查（Ubuntu 24.04.3 / 5.1 GiB 可用内存 / 90 GiB 磁盘 / 未装 Docker / 三进程 RSS 账单）、Audiobookshelf 定位取舍与暂缓部署决策、会话经验沉淀，以及新增后续调研项「小宇宙是否能合规接入」。同步更新 [调研与设计](research/2026-12-08-children-catalog-and-progress.md) 与接手说明；保持原 Hub 与运行暂存原样。
 
 - **喜马拉雅核查与Audiobookshelf薄适配离线实现**: 只读复核babu原Hub(22781)/语音暂存(164423)/账号broker(163036)全部与交接基线一致；核实喜马拉雅开放平台个人不支持API与智能硬件、企业服务端API亦不再直接返回音频播放地址，短期不接喜马拉雅。对比小智内置play_music、刷机Navidrome、电子书TTS与Audiobookshelf后，选定Audiobookshelf做故事/古诗/英语及跨重启进度后端，并在私有代码库新分支 `codex/audiobookshelf-adapter`（提交 `0ef9143`）完成回环薄适配、ffmpeg `-ss` 定位、0-2岁低龄时长/音量护栏、访客隔离与确定性语音路由；本机122项Python测试（10跳过）与10项Node测试通过。未部署babu、未启动ABS、未放音。新增[调研与设计](research/2026-12-08-children-catalog-and-progress.md)。
