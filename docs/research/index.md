@@ -7,6 +7,10 @@ timestamp: 2026-12-07
 
 # 调研
 
+- [2026-12-09 暂存开机自启与小声破音离线排查](2026-12-09-autostart-audio-audit.md)
+
+- [2026-12-09 晚间物理测试未通过与音频改动接续](2026-12-09-physical-audio-followup.md)
+
 - [2026-12-08 喜马拉雅与小宇宙接入核查、儿童内容目录及跨重启进度设计](2026-12-08-children-catalog-and-progress.md)
 
 - [2026-12-08 用户Google音乐方案存档与核对](2026-12-08-google-music-proposal.md)

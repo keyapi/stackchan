@@ -7,6 +7,12 @@ timestamp: 2026-12-07
 
 # 变更日志
 
+## 2026-12-09
+
+- **按授权配置暂存自启并离线排查音频**：新增两个独立用户单元、前台监督/故障重启和boot_id进程记录；两次启动检查通过，账号原凭据恢复有效，原Hub及单元/代码不变。物理输出保持静音，没有播放、设备MCP或重扫。归档晚间未提交代码并以合成Opus/假WS测得数字增益衰减和供帧累计延迟，保留物理根因未知，见[自启与音频审计](research/2026-12-09-autostart-audio-audit.md)。
+
+- **只读接续晚间音乐测试**：记录用户反馈的识别错误、声音小/破音及未复测状态；确认babu今晨重启、原Hub运行而两暂存端口关闭。保存未进Git的四模块至本机忽略目录，识别采样率取值、数字增益100与测试play自动硬件音量85等变化，不把它们当成已修复。更新[接续记录](research/2026-12-09-physical-audio-followup.md)，未启动/修改服务、未远程放音、未要求重扫。
+
 ## 2026-12-08
 
 - **补充小宇宙调研核查与 Google 方案复核**: 逐项核实小宇宙公开 RSS 与社区逆向仓库——实测免登录免代理直连 Apple iTunes Search API 可获取小宇宙官方公开 RSS（如《忽左忽右》`https://feed.xyzfm.space/cv4bkgpuglwp`）；核查确认 `rrrrrredy/xiaoyuzhou-podcast` 实为转写 Skill、`MosesHe/xiaoyuzhoufm-mcp` 需短信登录、`ultrazg/xyz` 明确警告第三方登录有封号风控，故不走账号登录态。列出接入 1.5.1 管道的四个工程坑（`.m4a` 非 faststart `moov` 进 `pipe:0`、HTTP 302 重定向、50–150 MB 长音频上限、长播客强断点需求），确认与儿童内容合并纳入 Audiobookshelf（原生 iTunes/RSS 订阅与本地下载）可直接规避；仍保持暂缓部署，待回家物理实测后再决定。同步更新 [调研与设计](research/2026-12-08-children-catalog-and-progress.md)、[调研索引](research/index.md) 与接手说明。
