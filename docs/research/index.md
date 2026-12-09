@@ -7,6 +7,8 @@ timestamp: 2026-12-07
 
 # 调研
 
+- [2026-12-09 音乐供帧、数字增益与静音候选验证（暂存未更新）](2026-12-09-audio-pacing-headroom.md)
+
 - [2026-12-09 暂存开机自启与小声破音离线排查](2026-12-09-autostart-audio-audit.md)
 
 - [2026-12-09 晚间物理测试未通过与音频改动接续](2026-12-09-physical-audio-followup.md)
