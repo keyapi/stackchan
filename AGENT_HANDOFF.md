@@ -8,6 +8,10 @@ timestamp: 2026-12-07
 
 # 接手说明
 
+## 最新现场：12月10日早晨你好无声，静音门仍关着
+
+先读[早晨无声检查](docs/research/2026-12-10-morning-silence.md)。babu 于 08:16 重启后，原 Hub PID 1282、账号 broker PID 1321、语音暂存 PID 2655 都在。08:18 暂存听清「你好你好」并在服务器侧发完回复，但 `device_output_muted` 仍为 true，喇叭不会出声。08:22 后设备 WebSocket 断开，08:28 时未连上；设备地址仍可 ping，延迟约 280–480 毫秒。没有解除静音，没有远程播放。12月9日的供帧候选仍未部署。
+
 ## 最新候选：12月9日供帧/增益修正，本地通过但尚未更新暂存
 
 先读[媒体时钟、缓冲与增益调研](docs/research/2026-12-09-audio-pacing-headroom.md)。私有代码独立分支codex/audio-pacing-headroom（基于6c8d551），147项本机Python回归、11跳过，文件恢复演练通过。固定60ms时钟、预填3/最多8包、浮点6dB候选余量与关闭自动补偿的limiter、取消自动硬件85、静音HTTP控制门禁均在副本。3dB方波真实Opus仍削顶而拒绝发布；6dB Linux结果未取回。
