@@ -8,19 +8,23 @@ timestamp: 2026-12-07
 
 # 接手说明
 
-## 最新现场：12月10日早晨你好无声，静音门仍关着
+## 最新现场：12月11日音量已到 100，静音保持关闭
 
-先读[早晨无声检查](docs/research/2026-12-10-morning-silence.md)。babu 于 08:16 重启后，原 Hub PID 1282、账号 broker PID 1321、语音暂存 PID 2655 都在。08:18 暂存听清「你好你好」并在服务器侧发完回复，但 `device_output_muted` 仍为 true，喇叭不会出声。08:22 后设备 WebSocket 断开，08:28 时未连上；设备地址仍可 ping，延迟约 280–480 毫秒。没有解除静音，没有远程播放。12月9日的供帧候选仍未部署。
+先读[喇叭音量](docs/research/2026-12-11-speaker-volume.md)。用户已听过《大约在冬季》：破音和卡顿基本消失，功放从默认 70 设到 100 后音量变大。调用设备 MCP 必须用登记名（点号已换成下划线），不能用带点的原名。6 dB 余量和前 6 帧供帧留在语音暂存上。不要重新静音，不要刷固件，不要跑 `release_audio_staging.py`，不要用私有库 `codex/audio-pacing-headroom` 的已推送文件覆盖现场 `device_staging.py`（那里还没有登记名修复）。原 Hub 和账号 broker 不动。OTA 继续返回 1.5.1 和空固件地址。
 
-## 最新候选：12月9日供帧/增益修正，本地通过但尚未更新暂存
+## 历史：12月10日早晨你好无声，静音门当时关着
+
+先读[早晨无声检查](docs/research/2026-12-10-morning-silence.md)。babu 于 08:16 重启后，原 Hub PID 1282、账号 broker PID 1321、语音暂存 PID 2655 都在。08:18 暂存听清「你好你好」并在服务器侧发完回复，但 `device_output_muted` 当时为 true，喇叭不会出声。08:22 后设备 WebSocket 断开，08:28 时未连上；设备地址仍可 ping，延迟约 280–480 毫秒。没有解除静音，没有远程播放。这段不是当前状态。
+
+## 历史候选：12月9日供帧/增益修正，当天尚未更新暂存
 
 先读[媒体时钟、缓冲与增益调研](docs/research/2026-12-09-audio-pacing-headroom.md)。私有代码独立分支codex/audio-pacing-headroom（基于6c8d551），147项本机Python回归、11跳过，文件恢复演练通过。固定60ms时钟、预填3/最多8包、浮点6dB候选余量与关闭自动补偿的limiter、取消自动硬件85、静音HTTP控制门禁均在副本。3dB方波真实Opus仍削顶而拒绝发布；6dB Linux结果未取回。
 
 babu在验证期间离线，Tailscale最后在线约11:10、SSH超时；未完成候选真实编解码/账号整曲与更新后原生WS回归，未更新或重启暂存。不要说已修好或直接解除静音。连接恢复后按私有库docs/audio-pacing-headroom.md完成门禁，release_audio_staging.py只覆盖三个模块、只重启语音暂存、失败回退仍静音。原Hub/账号单元/凭据不动，不重扫，不整仓部署ABS，不远程播放。下方在线基线是掉线前历史状态。
 
-## 最新执行：12月9日两暂存开机自启，保持物理静音
+## 历史：12月9日两暂存开机自启，当时保持物理静音
 
-用户授权自启且不远程放音。读[自启与音频离线排查](docs/research/2026-12-09-autostart-audio-audit.md)。`stackchan-account-staging.service`和`stackchan-voice-staging.service`均enabled/active，Linger本来已开启；启动和仅重启两服务均通过，账号验证true、原Cookie文件未变，不重扫。原Hub仍PID1299、启动时间及三文件/单元散列不变。新服务MainPID22093/22113为父启动器，可能随重启变化。补了网络等待、WS端口就绪检查、保存会话有限退避复核及后来点歌惰性复核，不走新二维码流程；13项Node含网络失败和退出竞态检查通过。
+这段是 12 月 9 日。静音后来已按用户要求打开，音量以文首 12 月 11 日记录为准。用户授权自启且当时不远程放音。读[自启与音频离线排查](docs/research/2026-12-09-autostart-audio-audit.md)。`stackchan-account-staging.service`和`stackchan-voice-staging.service`均enabled/active，Linger本来已开启；启动和仅重启两服务均通过，账号验证true、原Cookie文件未变，不重扫。原Hub仍PID1299、启动时间及三文件/单元散列不变。新服务MainPID22093/22113为父启动器，可能随重启变化。补了网络等待、WS端口就绪检查、保存会话有限退避复核及后来点歌惰性复核，不走新二维码流程；13项Node含网络失败和退出竞态检查通过。
 
 现在语音暂存device_output_muted=true，用户回家明确开始实测前不解除，不远程播放或调硬件音量。以后只用systemctl --user管理这两个新单元，不再用旧launcher --stop。未重启整机验证冷启动。
 
